@@ -471,6 +471,21 @@ export interface MonthlyComparison {
   category_trends: CategoryTrend[];
 }
 
+export interface RecurringMerchant {
+  merchant: string;
+  category: string;
+  avg_monthly_amount: number;
+  months_detected: number;
+  last_charged: string;
+}
+
+export interface RecurringTransactionSummary {
+  total_monthly_recurring: number;
+  recurring_count: number;
+  savings_potential: number;
+  merchants: RecurringMerchant[];
+}
+
 export interface Achievement {
   title: string;
   description: string;

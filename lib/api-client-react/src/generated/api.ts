@@ -44,6 +44,7 @@ import type {
   MonthlyComparison,
   Notification,
   PaymentRequest,
+  RecurringTransactionSummary,
   RegisterRequest,
   RiskScore,
   SavingsAdvice,
@@ -2528,6 +2529,83 @@ export function useGetMonthlyComparison<TData = Awaited<ReturnType<typeof getMon
  ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
 
   const queryOptions = getGetMonthlyComparisonQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+
+
+
+
+
+
+export const getGetRecurringTransactionsUrl = () => {
+
+
+
+
+  return `/api/analytics/recurring`
+}
+
+/**
+ * @summary Detect recurring charges and subscription-like spending patterns
+ */
+export const getRecurringTransactions = async ( options?: RequestInit): Promise<RecurringTransactionSummary> => {
+
+  return customFetch<RecurringTransactionSummary>(getGetRecurringTransactionsUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetRecurringTransactionsQueryKey = () => {
+    return [
+    `/api/analytics/recurring`
+    ] as const;
+    }
+
+
+export const getGetRecurringTransactionsQueryOptions = <TData = Awaited<ReturnType<typeof getRecurringTransactions>>, TError = ErrorType<unknown>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getRecurringTransactions>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetRecurringTransactionsQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getRecurringTransactions>>> = ({ signal }) => getRecurringTransactions({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getRecurringTransactions>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetRecurringTransactionsQueryResult = NonNullable<Awaited<ReturnType<typeof getRecurringTransactions>>>
+export type GetRecurringTransactionsQueryError = ErrorType<unknown>
+
+
+/**
+ * @summary Detect recurring charges and subscription-like spending patterns
+ */
+
+export function useGetRecurringTransactions<TData = Awaited<ReturnType<typeof getRecurringTransactions>>, TError = ErrorType<unknown>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getRecurringTransactions>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetRecurringTransactionsQueryOptions(options)
 
   const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
 

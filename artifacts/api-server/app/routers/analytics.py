@@ -6,7 +6,8 @@ from .. import models
 from ..auth import get_current_user
 from ..ai.engine import (
     get_analytics_overview, get_spending_analytics,
-    get_spending_heatmap, get_monthly_comparison
+    get_spending_heatmap, get_monthly_comparison,
+    get_recurring_transactions,
 )
 
 router = APIRouter()
@@ -43,3 +44,11 @@ def comparison(
     current_user: models.User = Depends(get_current_user),
 ):
     return get_monthly_comparison(db, current_user.id)
+
+
+@router.get("/recurring")
+def recurring(
+    db: Session = Depends(get_db),
+    current_user: models.User = Depends(get_current_user),
+):
+    return get_recurring_transactions(db, current_user.id)

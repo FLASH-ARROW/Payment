@@ -903,6 +903,73 @@ def get_badges(db: Session, user_id: str):
     return result
 
 
+def get_recurring_transactions(db: Session, user_id: str) -> Dict:
+    """
+    Detect recurring charges by finding merchants that appear across 2+ distinct months.
+    Returns a ranked summary sorted by estimated monthly cost.
+    """
+    txns = db.query(models.Transaction).filter(
+        models.Transaction.user_id == user_id,
+        models.Transaction.type == "debit",
+    ).order_by(desc(models.Transaction.created_at)).all()
+
+    if not txns:
+        return {
+            "total_monthly_recurring": 0.0,
+            "recurring_count": 0,
+            "merchants": [],
+            "savings_potential": 0.0,
+        }
+
+    # Group by normalised merchant name → {month_key: [amounts]}
+    from collections import defaultdict
+    merchant_months: Dict[str, Dict[str, list]] = defaultdict(lambda: defaultdict(list))
+    merchant_categories: Dict[str, str] = {}
+    merchant_last_charged: Dict[str, datetime] = {}
+
+    for t in txns:
+        merchant = (t.merchant or t.description or "Unknown").strip()
+        month_key = t.created_at.strftime("%Y-%m")
+        merchant_months[merchant][month_key].append(t.amount)
+        merchant_categories[merchant] = t.category
+        if merchant not in merchant_last_charged or t.created_at > merchant_last_charged[merchant]:
+            merchant_last_charged[merchant] = t.created_at
+
+    # A merchant is recurring if it appears in ≥ 2 distinct months
+    recurring = []
+    for merchant, months in merchant_months.items():
+        if len(months) < 2:
+            continue
+
+        # Average monthly charge across all months this merchant was seen
+        monthly_totals = [sum(amounts) for amounts in months.values()]
+        avg_monthly = sum(monthly_totals) / len(monthly_totals)
+
+        recurring.append({
+            "merchant": merchant,
+            "category": merchant_categories.get(merchant, "Miscellaneous"),
+            "avg_monthly_amount": round(avg_monthly, 2),
+            "months_detected": len(months),
+            "last_charged": merchant_last_charged[merchant].isoformat(),
+        })
+
+    # Sort by estimated monthly cost descending
+    recurring.sort(key=lambda x: x["avg_monthly_amount"], reverse=True)
+
+    total_monthly = sum(r["avg_monthly_amount"] for r in recurring)
+
+    # Savings potential: cancelling bottom-third rarely-used subscriptions
+    low_value = sorted(recurring, key=lambda x: x["months_detected"])[:max(1, len(recurring) // 3)]
+    savings_potential = sum(r["avg_monthly_amount"] for r in low_value)
+
+    return {
+        "total_monthly_recurring": round(total_monthly, 2),
+        "recurring_count": len(recurring),
+        "merchants": recurring[:15],
+        "savings_potential": round(savings_potential, 2),
+    }
+
+
 def award_exp_and_check_badges(db: Session, user: models.User, action: str):
     import uuid
     EXP_MAP = {

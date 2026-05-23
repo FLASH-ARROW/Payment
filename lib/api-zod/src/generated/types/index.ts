@@ -48,6 +48,8 @@ export * from './monthlyComparison';
 export * from './notification';
 export * from './notificationType';
 export * from './paymentRequest';
+export * from './recurringMerchant';
+export * from './recurringTransactionSummary';
 export * from './registerRequest';
 export * from './riskFactor';
 export * from './riskFactorImpact';

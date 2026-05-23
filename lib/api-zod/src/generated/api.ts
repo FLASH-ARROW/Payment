@@ -667,6 +667,23 @@ export const GetMonthlyComparisonResponse = zod.object({
 
 
 /**
+ * @summary Detect recurring charges and subscription-like spending patterns
+ */
+export const GetRecurringTransactionsResponse = zod.object({
+  "total_monthly_recurring": zod.number(),
+  "recurring_count": zod.number(),
+  "savings_potential": zod.number(),
+  "merchants": zod.array(zod.object({
+  "merchant": zod.string(),
+  "category": zod.string(),
+  "avg_monthly_amount": zod.number(),
+  "months_detected": zod.number(),
+  "last_charged": zod.string()
+}))
+})
+
+
+/**
  * @summary Get user gamification stats
  */
 export const GetGamificationStatsResponse = zod.object({

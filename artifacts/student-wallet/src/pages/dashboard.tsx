@@ -5,18 +5,20 @@ import {
   useGetAIInsights, 
   useGetAnalyticsOverview,
   useGetCurrentUser,
+  useGetRecurringTransactions,
   getGetWalletQueryKey,
   getGetTransactionsQueryKey,
   getGetGamificationStatsQueryKey,
   getGetAIInsightsQueryKey,
   getGetAnalyticsOverviewQueryKey,
-  getGetCurrentUserQueryKey
+  getGetCurrentUserQueryKey,
+  getGetRecurringTransactionsQueryKey,
 } from "@workspace/api-client-react";
 import { formatCurrency, formatDate } from "@/lib/format";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
 import { Skeleton } from "@/components/ui/skeleton";
-import { BrainCircuit, TrendingDown, TrendingUp, Wallet, Trophy, Zap, AlertTriangle, ArrowRight, ShieldCheck, PieChart } from "lucide-react";
+import { BrainCircuit, TrendingDown, TrendingUp, Wallet, Trophy, Zap, AlertTriangle, ArrowRight, ShieldCheck, PieChart, RefreshCw, Lightbulb } from "lucide-react";
 import { Link } from "wouter";
 import { Badge } from "@/components/ui/badge";
 
@@ -30,6 +32,7 @@ export default function Dashboard() {
     { query: { queryKey: getGetTransactionsQueryKey({ limit: 5 }) } }
   );
   const { data: analytics, isLoading: analyticsLoading } = useGetAnalyticsOverview({ query: { queryKey: getGetAnalyticsOverviewQueryKey() } });
+  const { data: recurring, isLoading: recurringLoading } = useGetRecurringTransactions({ query: { queryKey: getGetRecurringTransactionsQueryKey() } });
 
   const currency = user?.currency || "USD";
 
@@ -149,6 +152,64 @@ export default function Dashboard() {
           </CardContent>
         </Card>
       </div>
+
+      {/* Recurring Subscriptions Card */}
+      <Card className="border-primary/20">
+        <CardHeader className="pb-3">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-2">
+              <RefreshCw className="h-5 w-5 text-primary" />
+              <CardTitle className="text-base">Recurring Expenses Detected</CardTitle>
+            </div>
+            {!recurringLoading && recurring && recurring.recurring_count > 0 && (
+              <div className="flex items-center gap-3">
+                <Badge variant="outline" className="text-xs font-mono">
+                  {recurring.recurring_count} merchants
+                </Badge>
+                <span className="text-sm font-semibold text-destructive">
+                  {formatCurrency(recurring.total_monthly_recurring, currency)}/mo
+                </span>
+              </div>
+            )}
+          </div>
+          {!recurringLoading && recurring && recurring.savings_potential > 0 && (
+            <CardDescription className="flex items-center gap-1.5 text-emerald-600 dark:text-emerald-400 mt-1">
+              <Lightbulb className="h-3.5 w-3.5" />
+              Cancel low-use charges to save up to {formatCurrency(recurring.savings_potential, currency)}/mo
+            </CardDescription>
+          )}
+        </CardHeader>
+        <CardContent>
+          {recurringLoading ? (
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+              {[1,2,3,4].map(i => <Skeleton key={i} className="h-16 w-full rounded-lg" />)}
+            </div>
+          ) : !recurring || recurring.recurring_count === 0 ? (
+            <div className="text-center py-5 text-muted-foreground border border-dashed rounded-xl text-sm">
+              No recurring expenses detected yet. Add transactions across multiple months to enable detection.
+            </div>
+          ) : (
+            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3">
+              {recurring.merchants.slice(0, 10).map((m, i) => (
+                <div
+                  key={i}
+                  data-testid={`recurring-merchant-${i}`}
+                  className="flex flex-col gap-1 p-3 rounded-xl border border-border bg-card hover:bg-accent/5 transition-colors"
+                >
+                  <div className="flex items-center justify-between gap-1">
+                    <span className="text-xs font-medium truncate flex-1">{m.merchant}</span>
+                    <Badge variant="secondary" className="text-[10px] px-1.5 py-0 shrink-0">{m.months_detected}mo</Badge>
+                  </div>
+                  <span className="text-base font-bold tabular-nums">
+                    {formatCurrency(m.avg_monthly_amount, currency)}
+                  </span>
+                  <span className="text-[10px] text-muted-foreground capitalize">{m.category}</span>
+                </div>
+              ))}
+            </div>
+          )}
+        </CardContent>
+      </Card>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* AI Insights */}
