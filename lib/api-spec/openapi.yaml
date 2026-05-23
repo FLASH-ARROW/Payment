@@ -1,22 +1,46 @@
 openapi: 3.1.0
 info:
-  # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: AI-Powered Student Expense Intelligence & Smart Wallet API
 servers:
   - url: /api
     description: Base API path
+
 tags:
   - name: health
     description: Health operations
+  - name: auth
+    description: Authentication
+  - name: users
+    description: User profile management
+  - name: wallet
+    description: Wallet operations
+  - name: transactions
+    description: Transaction management
+  - name: categories
+    description: Expense categories
+  - name: budgets
+    description: Budget management
+  - name: goals
+    description: Financial goals
+  - name: ai
+    description: AI insights and analytics
+  - name: analytics
+    description: Spending analytics and visualizations
+  - name: gamification
+    description: Gamification and rewards
+  - name: splits
+    description: Expense splitting
+  - name: notifications
+    description: Notification management
+
 paths:
   /healthz:
     get:
       operationId: healthCheck
       tags: [health]
       summary: Health check
-      description: Returns server health status
       responses:
         "200":
           description: Healthy
@@ -24,13 +48,1737 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  # ─── AUTH ──────────────────────────────────────────────────────────────────
+  /auth/register:
+    post:
+      operationId: register
+      tags: [auth]
+      summary: Register a new user
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RegisterRequest"
+      responses:
+        "201":
+          description: Registered successfully
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthResponse"
+        "400":
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /auth/login:
+    post:
+      operationId: login
+      tags: [auth]
+      summary: Login with email and password
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LoginRequest"
+      responses:
+        "200":
+          description: Logged in successfully
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthResponse"
+        "401":
+          description: Invalid credentials
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /auth/me:
+    get:
+      operationId: getCurrentUser
+      tags: [auth]
+      summary: Get current authenticated user
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: Current user
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/User"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  # ─── USERS ─────────────────────────────────────────────────────────────────
+  /users/me:
+    patch:
+      operationId: updateProfile
+      tags: [users]
+      summary: Update user profile
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateProfileRequest"
+      responses:
+        "200":
+          description: Updated successfully
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/User"
+
+  # ─── WALLET ────────────────────────────────────────────────────────────────
+  /wallet:
+    get:
+      operationId: getWallet
+      tags: [wallet]
+      summary: Get wallet balance and details
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: Wallet details
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Wallet"
+
+  /wallet/topup:
+    post:
+      operationId: topUpWallet
+      tags: [wallet]
+      summary: Add money to wallet
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TopUpRequest"
+      responses:
+        "200":
+          description: Topped up successfully
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Wallet"
+
+  /wallet/send:
+    post:
+      operationId: sendMoney
+      tags: [wallet]
+      summary: Send money to another user
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SendMoneyRequest"
+      responses:
+        "200":
+          description: Money sent successfully
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TransactionResult"
+
+  /wallet/pay:
+    post:
+      operationId: makePayment
+      tags: [wallet]
+      summary: Make a simulated payment
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PaymentRequest"
+      responses:
+        "200":
+          description: Payment processed
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TransactionResult"
+
+  # ─── TRANSACTIONS ──────────────────────────────────────────────────────────
+  /transactions:
+    get:
+      operationId: getTransactions
+      tags: [transactions]
+      summary: List transactions with optional filters
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: query
+          name: category
+          schema:
+            type: string
+        - in: query
+          name: type
+          schema:
+            type: string
+            enum: [credit, debit]
+        - in: query
+          name: from_date
+          schema:
+            type: string
+            format: date
+        - in: query
+          name: to_date
+          schema:
+            type: string
+            format: date
+        - in: query
+          name: limit
+          schema:
+            type: integer
+            default: 50
+        - in: query
+          name: offset
+          schema:
+            type: integer
+            default: 0
+      responses:
+        "200":
+          description: List of transactions
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TransactionListResponse"
+    post:
+      operationId: createTransaction
+      tags: [transactions]
+      summary: Create a manual transaction
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateTransactionRequest"
+      responses:
+        "201":
+          description: Transaction created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Transaction"
+
+  /transactions/{id}:
+    get:
+      operationId: getTransaction
+      tags: [transactions]
+      summary: Get a single transaction
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Transaction detail
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Transaction"
+
+  /transactions/{id}/category:
+    patch:
+      operationId: updateTransactionCategory
+      tags: [transactions]
+      summary: Update transaction category
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateCategoryRequest"
+      responses:
+        "200":
+          description: Category updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Transaction"
+
+  # ─── CATEGORIES ────────────────────────────────────────────────────────────
+  /categories:
+    get:
+      operationId: getCategories
+      tags: [categories]
+      summary: List all expense categories
+      responses:
+        "200":
+          description: List of categories
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Category"
+
+  # ─── BUDGETS ───────────────────────────────────────────────────────────────
+  /budgets:
+    get:
+      operationId: getBudgets
+      tags: [budgets]
+      summary: List user budgets with current spending
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: List of budgets
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Budget"
+    post:
+      operationId: createBudget
+      tags: [budgets]
+      summary: Create a budget
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateBudgetRequest"
+      responses:
+        "201":
+          description: Budget created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Budget"
+
+  /budgets/{id}:
+    patch:
+      operationId: updateBudget
+      tags: [budgets]
+      summary: Update a budget
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateBudgetRequest"
+      responses:
+        "200":
+          description: Budget updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Budget"
+    delete:
+      operationId: deleteBudget
+      tags: [budgets]
+      summary: Delete a budget
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+      responses:
+        "204":
+          description: Budget deleted
+
+  # ─── GOALS ─────────────────────────────────────────────────────────────────
+  /goals:
+    get:
+      operationId: getGoals
+      tags: [goals]
+      summary: List user financial goals
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: List of goals
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Goal"
+    post:
+      operationId: createGoal
+      tags: [goals]
+      summary: Create a financial goal
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateGoalRequest"
+      responses:
+        "201":
+          description: Goal created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Goal"
+
+  /goals/{id}:
+    patch:
+      operationId: updateGoal
+      tags: [goals]
+      summary: Update a goal
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateGoalRequest"
+      responses:
+        "200":
+          description: Goal updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Goal"
+    delete:
+      operationId: deleteGoal
+      tags: [goals]
+      summary: Delete a goal
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+      responses:
+        "204":
+          description: Goal deleted
+
+  /goals/{id}/contribute:
+    post:
+      operationId: contributeToGoal
+      tags: [goals]
+      summary: Add money to a goal
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ContributeGoalRequest"
+      responses:
+        "200":
+          description: Contribution made
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Goal"
+
+  # ─── AI ────────────────────────────────────────────────────────────────────
+  /ai/insights:
+    get:
+      operationId: getAIInsights
+      tags: [ai]
+      summary: Get AI-generated spending insights
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: List of AI insights
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/AIInsight"
+
+  /ai/suggest-category:
+    post:
+      operationId: suggestCategory
+      tags: [ai]
+      summary: AI suggests a category for a transaction description
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SuggestCategoryRequest"
+      responses:
+        "200":
+          description: Suggested category
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CategorySuggestion"
+
+  /ai/personality:
+    get:
+      operationId: getFinancialPersonality
+      tags: [ai]
+      summary: Get AI-detected financial personality
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: Financial personality analysis
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/FinancialPersonality"
+
+  /ai/predictions:
+    get:
+      operationId: getSpendingPredictions
+      tags: [ai]
+      summary: Get ML-powered spending predictions
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: Spending predictions
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SpendingPredictions"
+
+  /ai/savings-advice:
+    get:
+      operationId: getSavingsAdvice
+      tags: [ai]
+      summary: Get AI savings recommendations
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: Savings advice
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SavingsAdvice"
+
+  /ai/risk-score:
+    get:
+      operationId: getRiskScore
+      tags: [ai]
+      summary: Get spending risk score
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: Risk score analysis
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RiskScore"
+
+  # ─── ANALYTICS ─────────────────────────────────────────────────────────────
+  /analytics/overview:
+    get:
+      operationId: getAnalyticsOverview
+      tags: [analytics]
+      summary: Get dashboard summary analytics
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: Analytics overview
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AnalyticsOverview"
+
+  /analytics/spending:
+    get:
+      operationId: getSpendingAnalytics
+      tags: [analytics]
+      summary: Category breakdown and trends
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: query
+          name: period
+          schema:
+            type: string
+            enum: [week, month, quarter, year]
+            default: month
+      responses:
+        "200":
+          description: Spending analytics
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SpendingAnalytics"
+
+  /analytics/heatmap:
+    get:
+      operationId: getSpendingHeatmap
+      tags: [analytics]
+      summary: Spending heatmap by day of week and hour
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: Heatmap data
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SpendingHeatmap"
+
+  /analytics/comparison:
+    get:
+      operationId: getMonthlyComparison
+      tags: [analytics]
+      summary: Month-over-month spending comparison
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: Monthly comparison data
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MonthlyComparison"
+
+  # ─── GAMIFICATION ──────────────────────────────────────────────────────────
+  /gamification:
+    get:
+      operationId: getGamificationStats
+      tags: [gamification]
+      summary: Get user gamification stats
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: Gamification stats
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GamificationStats"
+
+  /gamification/badges:
+    get:
+      operationId: getBadges
+      tags: [gamification]
+      summary: Get all badges with earned status
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: List of badges
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Badge"
+
+  /gamification/leaderboard:
+    get:
+      operationId: getLeaderboard
+      tags: [gamification]
+      summary: Get discipline leaderboard
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: Leaderboard
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/LeaderboardEntry"
+
+  # ─── SPLITS ────────────────────────────────────────────────────────────────
+  /splits:
+    get:
+      operationId: getSplits
+      tags: [splits]
+      summary: List expense splits
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: List of splits
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Split"
+    post:
+      operationId: createSplit
+      tags: [splits]
+      summary: Create an expense split
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateSplitRequest"
+      responses:
+        "201":
+          description: Split created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Split"
+
+  /splits/{id}:
+    get:
+      operationId: getSplit
+      tags: [splits]
+      summary: Get a split detail
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Split detail
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Split"
+    delete:
+      operationId: deleteSplit
+      tags: [splits]
+      summary: Delete a split
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+      responses:
+        "204":
+          description: Split deleted
+
+  /splits/{id}/settle:
+    post:
+      operationId: settleSplit
+      tags: [splits]
+      summary: Mark a participant as settled in a split
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SettleSplitRequest"
+      responses:
+        "200":
+          description: Split settled
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Split"
+
+  # ─── NOTIFICATIONS ─────────────────────────────────────────────────────────
+  /notifications:
+    get:
+      operationId: getNotifications
+      tags: [notifications]
+      summary: List notifications
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: List of notifications
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Notification"
+
+  /notifications/{id}/read:
+    patch:
+      operationId: markNotificationRead
+      tags: [notifications]
+      summary: Mark a notification as read
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Notification marked as read
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Notification"
+
+  /notifications/read-all:
+    post:
+      operationId: markAllNotificationsRead
+      tags: [notifications]
+      summary: Mark all notifications as read
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: All notifications marked as read
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SuccessResponse"
+
+# ─── SCHEMAS ───────────────────────────────────────────────────────────────────
 components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+
   schemas:
     HealthStatus:
       type: object
       properties:
         status:
           type: string
-      required:
-        - status
+      required: [status]
 
+    ErrorResponse:
+      type: object
+      properties:
+        detail:
+          type: string
+      required: [detail]
+
+    SuccessResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+        message:
+          type: string
+      required: [success]
+
+    # ─── AUTH ──────────────────────────────────────────────────────────────
+    RegisterRequest:
+      type: object
+      properties:
+        email:
+          type: string
+          format: email
+        password:
+          type: string
+          minLength: 6
+        name:
+          type: string
+        currency:
+          type: string
+          default: INR
+      required: [email, password, name]
+
+    LoginRequest:
+      type: object
+      properties:
+        email:
+          type: string
+          format: email
+        password:
+          type: string
+      required: [email, password]
+
+    AuthResponse:
+      type: object
+      properties:
+        token:
+          type: string
+        user:
+          $ref: "#/components/schemas/User"
+      required: [token, user]
+
+    # ─── USER ──────────────────────────────────────────────────────────────
+    User:
+      type: object
+      properties:
+        id:
+          type: string
+        email:
+          type: string
+        name:
+          type: string
+        currency:
+          type: string
+        avatar:
+          type: string
+          nullable: true
+        monthly_income:
+          type: number
+          nullable: true
+        created_at:
+          type: string
+          format: date-time
+      required: [id, email, name, currency, created_at]
+
+    UpdateProfileRequest:
+      type: object
+      properties:
+        name:
+          type: string
+        currency:
+          type: string
+        avatar:
+          type: string
+        monthly_income:
+          type: number
+
+    # ─── WALLET ────────────────────────────────────────────────────────────
+    Wallet:
+      type: object
+      properties:
+        id:
+          type: string
+        balance:
+          type: number
+        currency:
+          type: string
+        total_spent_month:
+          type: number
+        total_received_month:
+          type: number
+        updated_at:
+          type: string
+          format: date-time
+      required: [id, balance, currency, total_spent_month, total_received_month, updated_at]
+
+    TopUpRequest:
+      type: object
+      properties:
+        amount:
+          type: number
+          minimum: 1
+        source:
+          type: string
+          enum: [bank_transfer, upi, card, cash]
+      required: [amount]
+
+    SendMoneyRequest:
+      type: object
+      properties:
+        recipient_email:
+          type: string
+        amount:
+          type: number
+          minimum: 1
+        note:
+          type: string
+      required: [recipient_email, amount]
+
+    PaymentRequest:
+      type: object
+      properties:
+        merchant:
+          type: string
+        amount:
+          type: number
+          minimum: 1
+        description:
+          type: string
+        suggested_category:
+          type: string
+      required: [merchant, amount]
+
+    TransactionResult:
+      type: object
+      properties:
+        transaction:
+          $ref: "#/components/schemas/Transaction"
+        wallet:
+          $ref: "#/components/schemas/Wallet"
+        ai_suggestion:
+          $ref: "#/components/schemas/CategorySuggestion"
+      required: [transaction, wallet]
+
+    # ─── TRANSACTIONS ──────────────────────────────────────────────────────
+    Transaction:
+      type: object
+      properties:
+        id:
+          type: string
+        user_id:
+          type: string
+        type:
+          type: string
+          enum: [credit, debit]
+        amount:
+          type: number
+        category:
+          type: string
+        description:
+          type: string
+        merchant:
+          type: string
+          nullable: true
+        is_recurring:
+          type: boolean
+        is_impulsive:
+          type: boolean
+        split_id:
+          type: string
+          nullable: true
+        ai_suggested_category:
+          type: string
+          nullable: true
+        created_at:
+          type: string
+          format: date-time
+      required: [id, user_id, type, amount, category, description, is_recurring, is_impulsive, created_at]
+
+    TransactionListResponse:
+      type: object
+      properties:
+        transactions:
+          type: array
+          items:
+            $ref: "#/components/schemas/Transaction"
+        total:
+          type: integer
+        has_more:
+          type: boolean
+      required: [transactions, total, has_more]
+
+    CreateTransactionRequest:
+      type: object
+      properties:
+        type:
+          type: string
+          enum: [credit, debit]
+        amount:
+          type: number
+          minimum: 0.01
+        category:
+          type: string
+        description:
+          type: string
+        merchant:
+          type: string
+        is_recurring:
+          type: boolean
+          default: false
+        is_impulsive:
+          type: boolean
+          default: false
+      required: [type, amount, category, description]
+
+    UpdateCategoryRequest:
+      type: object
+      properties:
+        category:
+          type: string
+      required: [category]
+
+    # ─── CATEGORIES ────────────────────────────────────────────────────────
+    Category:
+      type: object
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        icon:
+          type: string
+        color:
+          type: string
+      required: [id, name, icon, color]
+
+    # ─── BUDGETS ───────────────────────────────────────────────────────────
+    Budget:
+      type: object
+      properties:
+        id:
+          type: string
+        category:
+          type: string
+        amount:
+          type: number
+        spent:
+          type: number
+        period:
+          type: string
+          enum: [weekly, monthly]
+        utilization_pct:
+          type: number
+        is_exceeded:
+          type: boolean
+        days_remaining:
+          type: integer
+      required: [id, category, amount, spent, period, utilization_pct, is_exceeded, days_remaining]
+
+    CreateBudgetRequest:
+      type: object
+      properties:
+        category:
+          type: string
+        amount:
+          type: number
+          minimum: 1
+        period:
+          type: string
+          enum: [weekly, monthly]
+      required: [category, amount, period]
+
+    UpdateBudgetRequest:
+      type: object
+      properties:
+        amount:
+          type: number
+          minimum: 1
+        period:
+          type: string
+          enum: [weekly, monthly]
+
+    # ─── GOALS ─────────────────────────────────────────────────────────────
+    Goal:
+      type: object
+      properties:
+        id:
+          type: string
+        title:
+          type: string
+        target_amount:
+          type: number
+        current_amount:
+          type: number
+        progress_pct:
+          type: number
+        deadline:
+          type: string
+          format: date
+          nullable: true
+        category:
+          type: string
+        icon:
+          type: string
+        is_completed:
+          type: boolean
+        created_at:
+          type: string
+          format: date-time
+      required: [id, title, target_amount, current_amount, progress_pct, category, icon, is_completed, created_at]
+
+    CreateGoalRequest:
+      type: object
+      properties:
+        title:
+          type: string
+        target_amount:
+          type: number
+          minimum: 1
+        deadline:
+          type: string
+          format: date
+        category:
+          type: string
+        icon:
+          type: string
+      required: [title, target_amount, category, icon]
+
+    UpdateGoalRequest:
+      type: object
+      properties:
+        title:
+          type: string
+        target_amount:
+          type: number
+        deadline:
+          type: string
+          format: date
+        icon:
+          type: string
+
+    ContributeGoalRequest:
+      type: object
+      properties:
+        amount:
+          type: number
+          minimum: 1
+      required: [amount]
+
+    # ─── AI ────────────────────────────────────────────────────────────────
+    AIInsight:
+      type: object
+      properties:
+        id:
+          type: string
+        type:
+          type: string
+          enum: [warning, tip, achievement, prediction, behavioral]
+        message:
+          type: string
+        detail:
+          type: string
+          nullable: true
+        severity:
+          type: string
+          enum: [low, medium, high]
+        category:
+          type: string
+          nullable: true
+        impact_amount:
+          type: number
+          nullable: true
+        is_read:
+          type: boolean
+        created_at:
+          type: string
+          format: date-time
+      required: [id, type, message, severity, is_read, created_at]
+
+    SuggestCategoryRequest:
+      type: object
+      properties:
+        description:
+          type: string
+        merchant:
+          type: string
+        amount:
+          type: number
+      required: [description]
+
+    CategorySuggestion:
+      type: object
+      properties:
+        category:
+          type: string
+        confidence:
+          type: number
+        reason:
+          type: string
+      required: [category, confidence, reason]
+
+    FinancialPersonality:
+      type: object
+      properties:
+        type:
+          type: string
+          enum: [impulsive_spender, disciplined_saver, weekend_spender, subscription_addict, balanced_spender, high_risk_spender]
+        label:
+          type: string
+        description:
+          type: string
+        traits:
+          type: array
+          items:
+            type: string
+        coaching_tips:
+          type: array
+          items:
+            type: string
+        score:
+          type: number
+      required: [type, label, description, traits, coaching_tips, score]
+
+    SpendingPredictions:
+      type: object
+      properties:
+        predicted_month_total:
+          type: number
+        budget_overflow_risk:
+          type: number
+        overflow_amount:
+          type: number
+          nullable: true
+        category_forecasts:
+          type: array
+          items:
+            $ref: "#/components/schemas/CategoryForecast"
+        savings_potential:
+          type: number
+        warning_message:
+          type: string
+          nullable: true
+        daily_forecast:
+          type: array
+          items:
+            $ref: "#/components/schemas/DailyForecast"
+      required: [predicted_month_total, budget_overflow_risk, category_forecasts, savings_potential, daily_forecast]
+
+    CategoryForecast:
+      type: object
+      properties:
+        category:
+          type: string
+        current_spend:
+          type: number
+        predicted_spend:
+          type: number
+        trend:
+          type: string
+          enum: [increasing, decreasing, stable]
+        change_pct:
+          type: number
+      required: [category, current_spend, predicted_spend, trend, change_pct]
+
+    DailyForecast:
+      type: object
+      properties:
+        date:
+          type: string
+        actual:
+          type: number
+          nullable: true
+        predicted:
+          type: number
+      required: [date, predicted]
+
+    SavingsAdvice:
+      type: object
+      properties:
+        monthly_savings_rate:
+          type: number
+        recommended_savings_rate:
+          type: number
+        recommendations:
+          type: array
+          items:
+            $ref: "#/components/schemas/SavingsRecommendation"
+        savings_streak_months:
+          type: integer
+        emergency_fund_status:
+          type: string
+          enum: [none, building, adequate, strong]
+      required: [monthly_savings_rate, recommended_savings_rate, recommendations, savings_streak_months, emergency_fund_status]
+
+    SavingsRecommendation:
+      type: object
+      properties:
+        title:
+          type: string
+        description:
+          type: string
+        potential_saving:
+          type: number
+        priority:
+          type: string
+          enum: [low, medium, high]
+      required: [title, description, potential_saving, priority]
+
+    RiskScore:
+      type: object
+      properties:
+        score:
+          type: number
+        level:
+          type: string
+          enum: [low, moderate, high, critical]
+        factors:
+          type: array
+          items:
+            $ref: "#/components/schemas/RiskFactor"
+        recommendation:
+          type: string
+      required: [score, level, factors, recommendation]
+
+    RiskFactor:
+      type: object
+      properties:
+        factor:
+          type: string
+        impact:
+          type: string
+          enum: [positive, negative]
+        description:
+          type: string
+      required: [factor, impact, description]
+
+    # ─── ANALYTICS ─────────────────────────────────────────────────────────
+    AnalyticsOverview:
+      type: object
+      properties:
+        total_spent_month:
+          type: number
+        total_income_month:
+          type: number
+        net_savings_month:
+          type: number
+        savings_rate_pct:
+          type: number
+        top_category:
+          type: string
+        transaction_count:
+          type: integer
+        budget_utilization_pct:
+          type: number
+        month_over_month_change_pct:
+          type: number
+        daily_average_spend:
+          type: number
+        most_active_day:
+          type: string
+      required: [total_spent_month, total_income_month, net_savings_month, savings_rate_pct, top_category, transaction_count, budget_utilization_pct, month_over_month_change_pct, daily_average_spend, most_active_day]
+
+    SpendingAnalytics:
+      type: object
+      properties:
+        period:
+          type: string
+        category_breakdown:
+          type: array
+          items:
+            $ref: "#/components/schemas/CategorySpend"
+        daily_trend:
+          type: array
+          items:
+            $ref: "#/components/schemas/DailySpend"
+        weekly_pattern:
+          type: array
+          items:
+            $ref: "#/components/schemas/WeekdaySpend"
+      required: [period, category_breakdown, daily_trend, weekly_pattern]
+
+    CategorySpend:
+      type: object
+      properties:
+        category:
+          type: string
+        amount:
+          type: number
+        pct:
+          type: number
+        transaction_count:
+          type: integer
+        color:
+          type: string
+      required: [category, amount, pct, transaction_count, color]
+
+    DailySpend:
+      type: object
+      properties:
+        date:
+          type: string
+        amount:
+          type: number
+        count:
+          type: integer
+      required: [date, amount, count]
+
+    WeekdaySpend:
+      type: object
+      properties:
+        day:
+          type: string
+        amount:
+          type: number
+        avg_per_transaction:
+          type: number
+      required: [day, amount, avg_per_transaction]
+
+    SpendingHeatmap:
+      type: object
+      properties:
+        data:
+          type: array
+          items:
+            $ref: "#/components/schemas/HeatmapCell"
+        max_value:
+          type: number
+      required: [data, max_value]
+
+    HeatmapCell:
+      type: object
+      properties:
+        day:
+          type: integer
+        hour:
+          type: integer
+        value:
+          type: number
+      required: [day, hour, value]
+
+    MonthlyComparison:
+      type: object
+      properties:
+        months:
+          type: array
+          items:
+            $ref: "#/components/schemas/MonthData"
+        category_trends:
+          type: array
+          items:
+            $ref: "#/components/schemas/CategoryTrend"
+      required: [months, category_trends]
+
+    MonthData:
+      type: object
+      properties:
+        month:
+          type: string
+        total_spent:
+          type: number
+        total_income:
+          type: number
+        savings:
+          type: number
+      required: [month, total_spent, total_income, savings]
+
+    CategoryTrend:
+      type: object
+      properties:
+        category:
+          type: string
+        months:
+          type: array
+          items:
+            type: number
+      required: [category, months]
+
+    # ─── GAMIFICATION ──────────────────────────────────────────────────────
+    GamificationStats:
+      type: object
+      properties:
+        level:
+          type: integer
+        level_title:
+          type: string
+        exp:
+          type: integer
+        exp_to_next_level:
+          type: integer
+        exp_progress_pct:
+          type: number
+        discipline_score:
+          type: number
+        savings_streak:
+          type: integer
+        financial_health_score:
+          type: number
+        total_badges:
+          type: integer
+        badges_earned:
+          type: integer
+        recent_achievements:
+          type: array
+          items:
+            $ref: "#/components/schemas/Achievement"
+      required: [level, level_title, exp, exp_to_next_level, exp_progress_pct, discipline_score, savings_streak, financial_health_score, total_badges, badges_earned, recent_achievements]
+
+    Badge:
+      type: object
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        description:
+          type: string
+        icon:
+          type: string
+        earned:
+          type: boolean
+        earned_at:
+          type: string
+          format: date-time
+          nullable: true
+        category:
+          type: string
+      required: [id, name, description, icon, earned, category]
+
+    Achievement:
+      type: object
+      properties:
+        title:
+          type: string
+        description:
+          type: string
+        exp_gained:
+          type: integer
+        earned_at:
+          type: string
+          format: date-time
+      required: [title, description, exp_gained, earned_at]
+
+    LeaderboardEntry:
+      type: object
+      properties:
+        rank:
+          type: integer
+        user_id:
+          type: string
+        name:
+          type: string
+        discipline_score:
+          type: number
+        level:
+          type: integer
+        is_current_user:
+          type: boolean
+      required: [rank, user_id, name, discipline_score, level, is_current_user]
+
+    # ─── SPLITS ────────────────────────────────────────────────────────────
+    Split:
+      type: object
+      properties:
+        id:
+          type: string
+        title:
+          type: string
+        total_amount:
+          type: number
+        category:
+          type: string
+        creator_id:
+          type: string
+        participants:
+          type: array
+          items:
+            $ref: "#/components/schemas/SplitParticipant"
+        created_at:
+          type: string
+          format: date-time
+      required: [id, title, total_amount, category, creator_id, participants, created_at]
+
+    SplitParticipant:
+      type: object
+      properties:
+        name:
+          type: string
+        email:
+          type: string
+          nullable: true
+        amount_owed:
+          type: number
+        is_settled:
+          type: boolean
+      required: [name, amount_owed, is_settled]
+
+    CreateSplitRequest:
+      type: object
+      properties:
+        title:
+          type: string
+        total_amount:
+          type: number
+          minimum: 1
+        category:
+          type: string
+        participants:
+          type: array
+          items:
+            $ref: "#/components/schemas/SplitParticipantRequest"
+      required: [title, total_amount, category, participants]
+
+    SplitParticipantRequest:
+      type: object
+      properties:
+        name:
+          type: string
+        email:
+          type: string
+        amount_owed:
+          type: number
+      required: [name, amount_owed]
+
+    SettleSplitRequest:
+      type: object
+      properties:
+        participant_name:
+          type: string
+      required: [participant_name]
+
+    # ─── NOTIFICATIONS ─────────────────────────────────────────────────────
+    Notification:
+      type: object
+      properties:
+        id:
+          type: string
+        type:
+          type: string
+          enum: [budget_warning, unusual_spend, subscription_renewal, savings_achievement, spending_spike, risk_alert, goal_milestone]
+        title:
+          type: string
+        message:
+          type: string
+        is_read:
+          type: boolean
+        created_at:
+          type: string
+          format: date-time
+      required: [id, type, title, message, is_read, created_at]
